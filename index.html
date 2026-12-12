@@ -1082,21 +1082,16 @@ document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
     const msg=(get('rMsg').value||'').trim();
     if(!name){al.textContent='Please enter your name so the hosts know who is coming.';al.classList.add('show');setTimeout(()=>al.classList.remove('show'),4200);return;}
     btn.disabled=true; const old=btn.textContent; btn.textContent='Sending…';
-    fetch(ENDPOINT,{
-      method:'POST',
-      headers:{'Content-Type':'application/json','Accept':'application/json'},
-      body:JSON.stringify({
-        Name:name, Phone:phone||'—', People_Attending:n, Message:msg||'—',
-        _subject:'New Wedding RSVP — Meet & Dhairyata', _template:'table', _captcha:'false'
-      })
-    }).then(r=>r.json()).then(()=>{
-      get('rsvpForm').style.display='none';
-      get('rsvpThanks').style.display='block';
-    }).catch(()=>{
-      btn.disabled=false; btn.textContent=old;
-      al.textContent='Could not send right now — please check your internet and try again.';
-      al.classList.add('show');setTimeout(()=>al.classList.remove('show'),5000);
-    });
+    let settled=false;
+    const showThanks=()=>{if(settled)return;settled=true;get('rsvpForm').style.display='none';get('rsvpThanks').style.display='block';};
+    const fail=()=>{if(settled)return;settled=true;btn.disabled=false;btn.textContent=old;al.textContent='Could not send — please check your internet and try again.';al.classList.add('show');setTimeout(()=>al.classList.remove('show'),5000);};
+    const fd=new FormData();
+    fd.append('Name',name); fd.append('Phone',phone||'—'); fd.append('People Attending',String(n)); fd.append('Message',msg||'—');
+    fd.append('_subject','New Wedding RSVP — Meet & Dhairyata'); fd.append('_template','table'); fd.append('_captcha','false');
+    const safety=setTimeout(showThanks,8000); // never hang on "Sending…"
+    fetch(ENDPOINT,{method:'POST',body:fd,headers:{'Accept':'application/json'}})
+      .then(r=>r.json()).then(()=>{clearTimeout(safety);showThanks();})
+      .catch(()=>{clearTimeout(safety);fail();});
   });
 })();
 
