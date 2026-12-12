@@ -447,7 +447,6 @@ section{position:relative;padding:92px 0}
     <a href="#events">Itinerary</a>
     <a href="#family">Family</a>
     <a href="#gallery">Album</a>
-    <a href="#rsvp">RSVP</a>
   </nav>
 </div>
 
@@ -919,53 +918,6 @@ section{position:relative;padding:92px 0}
   </div>
 </section>
 
-<!-- ===== RSVP / ATTENDANCE ===== -->
-<section id="rsvp">
-  <div class="wrap center reveal">
-    <span class="eyebrow">Boarding Confirmation · RSVP</span>
-    <h2 class="sec-title">Will You Fly With Us?</h2>
-    <p class="sec-sub">Let the hosts know how many of you are joining — tap confirm and your seats are counted.</p>
-    <div class="divider">✦</div>
-  </div>
-
-  <div class="wrap reveal" style="margin-top:30px">
-    <div class="form-card">
-      <div class="form-top">
-        <div class="seal">🛂</div>
-        <h3>Confirm Attendance</h3>
-        <div class="sub">Flight M&amp;D 27 · 29 January 2027</div>
-      </div>
-      <div class="form-body">
-        <div id="rsvpForm">
-          <div class="form-alert" id="rsvpAlert"></div>
-          <div class="grid2">
-            <div class="fg"><label>Your Name / Family</label><input id="rName" type="text" placeholder="e.g. Sharma Family" /></div>
-            <div class="fg"><label>Contact Number</label><input id="rPhone" type="tel" placeholder="+91 ..." /></div>
-          </div>
-          <div class="fg">
-            <label>How many people are coming?</label>
-            <div class="stepper" style="justify-content:flex-start">
-              <button type="button" id="gMinus">−</button>
-              <input id="gCount" type="number" min="1" max="100" value="1" readonly />
-              <button type="button" id="gPlus">+</button>
-              <span style="font-family:var(--font-mono);font-size:11px;letter-spacing:.1em;color:#8a8373;margin-left:10px">guest(s)</span>
-            </div>
-          </div>
-          <div class="fg"><label>A message for the couple (optional)</label><textarea id="rMsg" rows="2" placeholder="Your warm wishes..."></textarea></div>
-          <button class="btn gold" id="rsvpBtn">Confirm Attendance ✓</button>
-          <p style="font-family:var(--font-mono);font-size:10px;letter-spacing:.08em;color:#8a8373;margin-top:14px">Your confirmation is sent straight to the hosts — no extra steps.</p>
-        </div>
-        <div id="rsvpThanks" style="display:none;text-align:center;padding:16px 6px">
-          <div style="font-size:46px">💌</div>
-          <h3 style="color:var(--navy);margin:10px 0 6px;font-size:26px">Thank You!</h3>
-          <p style="color:#56607a;font-size:17px;line-height:1.6">Your attendance has been confirmed and sent to the hosts.<br>We can't wait to celebrate with you! 💛</p>
-          <div class="divider" style="color:var(--gold)">✦</div>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
 <!-- ===== FOOTER STUB ===== -->
 <section style="padding-bottom:30px">
   <div class="wrap reveal">
@@ -1063,35 +1015,6 @@ document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
   document.addEventListener('keydown',e=>{
     if(!lb.classList.contains('open'))return;
     if(e.key==='Escape')close();if(e.key==='ArrowLeft')nav(-1);if(e.key==='ArrowRight')nav(1);
-  });
-})();
-
-/* ============ RSVP → auto-emails the host (Formsubmit) ============ */
-(function(){
-  const ENDPOINT='https://formsubmit.co/ajax/desai.meet128@gmail.com';
-  const get=id=>document.getElementById(id);
-  const c=get('gCount'); if(!c)return;
-  get('gMinus').addEventListener('click',()=>{c.value=Math.max(1,(+c.value)-1);});
-  get('gPlus').addEventListener('click',()=>{c.value=Math.min(100,(+c.value)+1);});
-  const btn=get('rsvpBtn');
-  btn.addEventListener('click',()=>{
-    const al=get('rsvpAlert');
-    const name=(get('rName').value||'').trim();
-    const phone=(get('rPhone').value||'').trim();
-    const n=+c.value;
-    const msg=(get('rMsg').value||'').trim();
-    if(!name){al.textContent='Please enter your name so the hosts know who is coming.';al.classList.add('show');setTimeout(()=>al.classList.remove('show'),4200);return;}
-    btn.disabled=true; const old=btn.textContent; btn.textContent='Sending…';
-    let settled=false;
-    const showThanks=()=>{if(settled)return;settled=true;get('rsvpForm').style.display='none';get('rsvpThanks').style.display='block';};
-    const fail=()=>{if(settled)return;settled=true;btn.disabled=false;btn.textContent=old;al.textContent='Could not send — please check your internet and try again.';al.classList.add('show');setTimeout(()=>al.classList.remove('show'),5000);};
-    const fd=new FormData();
-    fd.append('Name',name); fd.append('Phone',phone||'—'); fd.append('People Attending',String(n)); fd.append('Message',msg||'—');
-    fd.append('_subject','New Wedding RSVP — Meet & Dhairyata'); fd.append('_template','table'); fd.append('_captcha','false');
-    const safety=setTimeout(showThanks,8000); // never hang on "Sending…"
-    fetch(ENDPOINT,{method:'POST',body:fd,headers:{'Accept':'application/json'}})
-      .then(r=>r.json()).then(()=>{clearTimeout(safety);showThanks();})
-      .catch(()=>{clearTimeout(safety);fail();});
   });
 })();
 
